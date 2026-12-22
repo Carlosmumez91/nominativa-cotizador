@@ -103,6 +103,10 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .si{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer;user-select:none;transition:border-color .12s,background .12s}
 .si:hover{border-color:var(--mag-mid);background:var(--mag-light)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--border);border-radius:999px;padding:8px 16px;font-size:13px;cursor:pointer;user-select:none;background:#fff;color:var(--gray-600);transition:all .15s}
+.chip:hover{border-color:var(--mag-mid)}
+.chip.sel{background:var(--grad);color:#fff;border-color:transparent;font-weight:600}
 .si.sel{border-color:var(--mag);background:var(--mag-light)}
 .si.hidden{display:none}
 .si-other{grid-column:1/-1;margin-top:4px}
@@ -341,7 +345,7 @@ footer a{color:var(--mag);text-decoration:none;font-weight:500}
           oninput="this.classList.remove('field-err');upEmps()" onchange="upEmps()"/>
         <span style="font-size:13px;color:var(--gray-500)">colaboradores activos</span>
       </div>
-      <div class="pnote" id="tier-n" style="margin-top:8px">Tarifa operativa: <strong>$23 MXN</strong>/colaborador activo/mes (hasta 300)</div>
+      <div class="pnote" id="tier-n" style="margin-top:8px">Tarifa operativa: <strong>$35 MXN</strong>/colaborador activo/mes (primeros 1,000) · Precios actualizados a 2027</div>
     </div>
 
     <div class="f">
@@ -382,17 +386,24 @@ footer a{color:var(--mag);text-decoration:none;font-weight:500}
     </div>
   </div>
 
-  <!-- S3 Esquemas -->
+  <!-- S3 Operaciones -->
   <div class="step" id="s3">
     <div class="step-eyebrow">Paso 3 de 5</div>
-    <div class="step-title">Esquemas de nómina</div>
-    <div class="step-desc">Selecciona todos los esquemas de pago que opera tu empresa. Cada grupo activo tiene un costo de configuración en el setup.</div>
-    <div class="sw">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14"/></svg>
-      <input type="text" id="sch-q" placeholder="Buscar por nombre o ID de esquema…" oninput="filterSch()"/>
+    <div class="step-title">Operaciones</div>
+    <div class="step-desc">Indica la periodicidad con la que pagas tu nómina y las operaciones que realiza tu empresa.</div>
+    <div class="fsep" style="margin-top:.4rem">Periodicidad de pago</div>
+    <div class="chips" id="per-chips">
+      <div class="chip" data-v="Diaria">Diaria</div>
+      <div class="chip" data-v="Semanal">Semanal</div>
+      <div class="chip" data-v="Decenal">Decenal</div>
+      <div class="chip" data-v="Catorcenal">Catorcenal</div>
+      <div class="chip" data-v="Quincenal">Quincenal</div>
+      <div class="chip" data-v="Mensual">Mensual</div>
     </div>
+    <div class="note" style="margin-top:6px">Selecciona todas las que apliquen.</div>
+    <div class="fsep">Operaciones</div>
     <div id="sch-groups"></div>
-    <div id="err-s3" class="step-err"><span class="step-err-icon">⚠</span><span id="err-s3-msg">Selecciona al menos un esquema de nómina antes de continuar.</span></div>
+    <div id="err-s3" class="step-err"><span class="step-err-icon">⚠</span><span id="err-s3-msg">Selecciona la periodicidad y al menos una operación antes de continuar.</span></div>
     <div class="nav">
       <button class="btn-b" onclick="go(2)">← Atrás</button>
       <button class="btn-p" onclick="goValidate(3,4)">Continuar →</button>
@@ -452,7 +463,11 @@ footer a{color:var(--mag);text-decoration:none;font-weight:500}
       <div class="met"><div class="mlbl">Colaboradores</div><div class="mval" id="m-emp">—</div></div>
       <div class="met"><div class="mlbl">Semanas</div><div class="mval" id="m-wk">—</div></div>
       <div class="met"><div class="mlbl">Registros</div><div class="mval" id="m-reg">—</div></div>
-      <div class="met"><div class="mlbl">Esquemas</div><div class="mval" id="m-sch">—</div></div>
+      <div class="met"><div class="mlbl">Operaciones</div><div class="mval" id="m-sch">—</div></div>
+    </div>
+    <div class="met" style="margin-bottom:1rem;text-align:center;background:var(--gray-50);border:1px solid var(--border);border-radius:var(--r-md);padding:.9rem .75rem">
+      <div class="mlbl">Periodicidad de pago</div>
+      <div class="mval" id="m-per" style="font-size:15px">—</div>
     </div>
     <div class="met" id="m-repse-wrap" style="display:none;margin-bottom:1rem;text-align:center;background:var(--grad-soft);border:1px solid var(--mag-mid);border-radius:var(--r-md);padding:.9rem .75rem">
       <div class="mlbl" style="color:var(--mag-dark)">Clientes Outsourcing / REPSE</div>
@@ -497,7 +512,7 @@ footer a{color:var(--mag);text-decoration:none;font-weight:500}
       <div class="qrow"><span class="qlb">Hosting Azure dedicado</span><span class="qv">$2,000 MXN</span></div>
       <div class="qrow" id="q-idse-row"><span class="qlb" id="q-il">Conexión IDSE-SUA</span><span class="qv" id="q-idse">—</span></div>
       <div class="qtot"><span class="qtl">Total mensual estimado</span><span class="qtv" id="q-total">—</span></div>
-      <div class="fnote">Todos los precios + IVA · Contrato fijo 12 meses · Renovación automática · Ajuste anual INPC</div>
+      <div class="fnote">Precios actualizados a 2027 · Todos los precios + IVA · Contrato fijo 12 meses · Renovación automática · Ajuste anual INPC</div>
     </div>
 
     <!-- Firma — solo visible en impresión -->
@@ -539,60 +554,28 @@ footer a{color:var(--mag);text-decoration:none;font-weight:500}
 </footer>
 
 <script>
-const STEP_LABELS=['Información general','Dimensionamiento laboral','Esquemas de nómina','Add-ons e integraciones','Cotización estimada'];
-const SCHEMES=[
-  {id:1,name:'Sueldos y Salarios',g:'base'},
-  {id:3,name:'Ingresos Asimilados a Salarios',g:'base'},
-  {id:44,name:'Asimilados Neto',g:'base'},
-  {id:45,name:'Asimilados Bruto',g:'base'},
-  {id:5,name:'Sindicato',g:'base'},
-  {id:31,name:'Medio de Pago',g:'base'},
-  {id:48,name:'Comisión Mercantil',g:'base'},
-  {id:'irt',name:'IRT (Indemnización por Riesgo de Trabajo)',g:'base'},
-  {id:9,name:'Sueldos + Complemento',g:'comp'},
-  {id:14,name:'Sueldos + IAS',g:'comp'},
-  {id:42,name:'Sueldos + Beneficio',g:'comp'},
-  {id:34,name:'Complemento',g:'comp'},
-  {id:58,name:'Complemento ONE CARD',g:'comp'},
-  {id:37,name:'Beneficio',g:'comp'},
-  {id:50,name:'Vales de despensa',g:'comp'},
-  {id:4,name:'Finiquito',g:'fin'},
-  {id:8,name:'Finiquito + IAS',g:'fin'},
-  {id:35,name:'Finiquito + Complemento',g:'fin'},
-  {id:59,name:'Liquidación',g:'fin'},
-  {id:49,name:'Vacaciones',g:'fin'},
-  {id:21,name:'Aguinaldo Sueldos y Salarios',g:'ag'},
-  {id:57,name:'Aguinaldo + Complemento',g:'ag'},
-  {id:60,name:'PTU',g:'ag'},
-  {id:40,name:'REPSE',g:'repse'},
-  {id:36,name:'REPSE + Beneficio',g:'repse'},
-  {id:61,name:'REPSE + Sindicato',g:'repse'},
-  {id:56,name:'REPSE + Comisión Mercantil',g:'repse'},
-  {id:47,name:'Finiquito REPSE',g:'repse'},
-  {id:43,name:'Finiquito REPSE + Beneficio',g:'repse'},
-  {id:52,name:'Aguinaldo REPSE',g:'repse'},
-  {id:54,name:'Aguinaldo REPSE + Beneficio',g:'repse'},
-  {id:39,name:'Maquila S y S',g:'maq'},
-  {id:38,name:'Maquila + Beneficio',g:'maq'},
-  {id:55,name:'Maquila + Comisión Mercantil',g:'maq'},
-  {id:41,name:'Finiquito Maquila + Beneficio',g:'maq'},
-  {id:46,name:'Finiquito Maquila',g:'maq'},
-  {id:51,name:'Aguinaldo Maquila',g:'maq'},
-  {id:53,name:'Aguinaldo Maquila + Beneficio',g:'maq'},
+const STEP_LABELS=['Información general','Dimensionamiento laboral','Operaciones','Add-ons e integraciones','Cotización estimada'];
+// ── TIPOS DE PAGO (v16) — lista plana, sustituye el catálogo de esquemas por grupos ──
+// inc:true  → incluido en la configuración base, sin costo individual.
+// cost      → costo de configuración en el setup.
+const PAY_TYPES=[
+  {id:'sys',  name:'Sueldos y salarios',   inc:true},
+  {id:'vac',  name:'Vacaciones',           cost:15000},
+  {id:'ptu',  name:'PTU',                  inc:true},
+  {id:'com',  name:'Comisiones de ventas', cost:15000},
+  {id:'prev', name:'Previsión Social',     cost:15000},
+  {id:'grat', name:'Gratificaciones',      cost:15000},
+  {id:'he',   name:'Horas extras',         cost:15000},
+  {id:'repse',name:'REPSE',                cost:22000, repse:true},
+  {id:'fin',  name:'Finiquitos',           inc:true},
+  {id:'vales',name:'Vales',                cost:15000},
+  {id:'otro', name:'Otro',                 cost:15000, otro:true},
 ];
-const GRPS={
-  base:{name:'Nómina ordinaria'},
-  comp:{name:'Complementos y beneficios'},
-  fin:{name:'Finiquito y liquidación'},
-  ag:{name:'Aguinaldo y PTU'},
-  repse:{name:'REPSE'},
-  maq:{name:'Maquila'},
-};
-// v15.3: pricing por esquema individual (SCH_COST) — sustituye GRP_COST_T por grupo
 const ADDONS=[
   {id:'fact-nom',name:'Facturación electrónica ligada a nómina',sub:'Timbres ilimitados de CFDI de nómina incluidos en licencia',pill:'Incluido en licencia',pillCls:'pill-inc',setupCost:5000},
   {id:'fact-gen',name:'Facturación no ligada a nómina',sub:'Emisión de facturas de servicios, ventas u otros conceptos',pill:'Módulo adicional',pillCls:'pill-diag',setupCost:8000},
   {id:'rpt',name:'10 Reportes incluidos en licencia',sub:'Reportes adicionales o personalizados se cotizan por separado',pill:'Incluido en licencia',pillCls:'pill-inc',setupCost:0},
+  {id:'asist',name:'Módulo de Asistencias',sub:'Concentrador y registro de asistencias de acuerdo a la Ley Federal del Trabajo',pill:'Módulo adicional',pillCls:'pill-diag',setupCost:8000},
 ];
 const PRICE_MEDIA=71885;
 const PRICE_ALTA=131789;
@@ -612,16 +595,16 @@ const INTS=[
 ];
 
 // ── TIER DETECTION ────────────────────────────────────────────────────────
-function detectTier(emp, isRepse, repseClients, hasMaq){
+function detectTier(emp, isRepse, repseClients, hasComplexScheme){
   if(emp>4000 || (isRepse && repseClients>=50)) return 1;
-  if(emp>500  || (isRepse && repseClients>=10) || hasMaq) return 2;
+  if(emp>500  || (isRepse && repseClients>=10) || hasComplexScheme) return 2;
   return 3;
 }
 
 // ── BASE SETUP BY TIER + EMPLOYEE VOLUME ──────────────────────────────────
 function baseSetup(emp, tier){
   // v15.3: la configuración base INCLUYE el esquema Sueldos y Salarios (ID 1).
-  // El resto de esquemas se cotizan individualmente vía SCH_COST (promedio $15,000).
+  // El resto de tipos de pago se cotizan individualmente vía PAY_TYPES (promedio $15,000).
   if(tier===1){
     if(emp<=1000) return 120000;
     if(emp<=2000) return 150000;
@@ -648,7 +631,7 @@ function tierLabel(tier){
 
 function baseDesc(emp, tier){
   const t = tierLabel(tier);
-  const inc = ' · incluye Sueldos y Salarios, Finiquito, Aguinaldo y PTU';
+  const inc = ' · incluye Sueldos y salarios, Finiquitos y PTU';
   if(emp<=100)  return t+' · hasta 100 colaboradores · 1 empresa · 1 reg.'+inc;
   if(emp<=300)  return t+' · hasta 300 colaboradores · 1 empresa · 1 reg.'+inc;
   if(emp<=600)  return t+' · hasta 600 colaboradores · 1 empresa · 1 reg.'+inc;
@@ -677,20 +660,7 @@ function regExt(n, tier){
 // La complejidad de implementación vive en los esquemas, no en el fee base.
 // Promedio objetivo: $15,000 MXN por esquema configurado.
 // base = nómina ordinaria (config núcleo, tarifa menor) · repse/maq = premium.
-const SCH_COST = {
-  base:  12000,
-  comp:  15000,
-  fin:   15000,
-  ag:    15000,
-  repse: 22000,
-  maq:   22000,
-};
-
-// v15.4: esquemas incluidos en la configuración base (no se cobran individualmente):
-// ID 1 Sueldos y Salarios · ID 4 Finiquito · ID 21 Aguinaldo Sueldos y Salarios · ID 60 PTU.
-// Las variantes (Finiquito+IAS, Finiquito+Complemento, Liquidación, Vacaciones,
-// Aguinaldo+Complemento) sí se cotizan por esquema.
-const BASE_INCLUDED_IDS = ['1','4','21','60'];
+// v16: costos e inclusiones definidos por tipo de pago en PAY_TYPES.
 
 // ── REPSE CLIENTS SCALING (no cap, scales freely) ─────────────────────────
 function repseClientCost(n){
@@ -719,54 +689,27 @@ function toggleIdse(){
 
 function buildSchemes(){
   const cont=document.getElementById('sch-groups');
-  Object.keys(GRPS).forEach(gk=>{
-    const items=SCHEMES.filter(s=>s.g===gk);
-    const d=document.createElement('div');d.className='grp';d.id='grp-'+gk;
-    d.innerHTML=`<div class="ghd" onclick="tGrp('${gk}')"><div class="gl"><span class="gname">${GRPS[gk].name}</span><span class="gcnt" id="cnt-${gk}">0/${items.length+1}</span></div><span class="garr">▾</span></div><div class="gbody" id="gb-${gk}"><span class="gsa" onclick="selAll(event,'${gk}')">Seleccionar todos</span><div class="sgrid" id="sg-${gk}"></div></div>`;
-    cont.appendChild(d);
-    const grid=d.querySelector('#sg-'+gk);
-    items.forEach(s=>{
-      const el=document.createElement('div');el.className='si';el.dataset.g=s.g;el.dataset.n=s.name.toLowerCase();el.dataset.id=s.id;
-      el.innerHTML=`<div class="cb"></div><div><div class="si-name">${s.name}</div><div class="si-id">${['1','4','21','60'].includes(String(s.id))?('ID '+s.id+' · Incluido en configuración base'):(typeof s.id==='number'?'ID '+s.id:'')}</div></div>`;
-      el.onclick=()=>{el.classList.toggle('sel');updCnt(gk);};
-      grid.appendChild(el);
-    });
-    // Otro esquema
-    const otroEl=document.createElement('div');otroEl.className='si si-other';otroEl.dataset.g=gk;otroEl.dataset.n='otro esquema';otroEl.dataset.id='otro-'+gk;otroEl.id='otro-si-'+gk;
-    otroEl.innerHTML=`<div class="cb"></div><div><div class="si-name">Otro esquema</div><div class="si-id">Personalizado</div></div>`;
-    otroEl.onclick=()=>{otroEl.classList.toggle('sel');const w=document.getElementById('otro-wrap-'+gk);w.classList.toggle('show',otroEl.classList.contains('sel'));updCnt(gk);};
-    grid.appendChild(otroEl);
-    const otroWrap=document.createElement('div');otroWrap.className='si-other-wrap';otroWrap.id='otro-wrap-'+gk;
-    otroWrap.innerHTML=`<input type="text" id="otro-name-${gk}" placeholder="Escribe el nombre del esquema…" onclick="event.stopPropagation()"/>`;
-    grid.appendChild(otroWrap);
+  const grid=document.createElement('div');grid.className='sgrid';grid.style.marginTop='6px';
+  PAY_TYPES.forEach(s=>{
+    const el=document.createElement('div');el.className='si';
+    el.dataset.g=s.repse?'repse':'pago';el.dataset.n=s.name.toLowerCase();el.dataset.id=s.id;
+    const sub=s.inc?'Incluido en configuración base':(s.otro?'Especificar':'');
+    el.innerHTML=`<div class="cb"></div><div><div class="si-name">${s.name}${s.otro?' (especificar)':''}</div>${sub?`<div class="si-id">${sub}</div>`:''}</div>`;
+    el.onclick=()=>{
+      el.classList.toggle('sel');
+      if(s.otro){const w=document.getElementById('otro-wrap-pago');w.classList.toggle('show',el.classList.contains('sel'));}
+    };
+    grid.appendChild(el);
+    if(s.otro){
+      const otroWrap=document.createElement('div');otroWrap.className='si-other-wrap';otroWrap.id='otro-wrap-pago';
+      otroWrap.innerHTML=`<input type="text" id="otro-name-pago" placeholder="Escribe el tipo de pago…" onclick="event.stopPropagation()"/>`;
+      grid.appendChild(otroWrap);
+    }
   });
+  cont.appendChild(grid);
+  document.querySelectorAll('#per-chips .chip').forEach(c=>{c.addEventListener('click',()=>c.classList.toggle('sel'));});
 }
 
-function tGrp(gk){document.getElementById('grp-'+gk).classList.toggle('open');}
-function selAll(e,gk){
-  e.stopPropagation();
-  const items=[...document.querySelectorAll('#sg-'+gk+' .si:not(.hidden):not(.si-other)')];
-  const all=items.every(i=>i.classList.contains('sel'));
-  items.forEach(i=>all?i.classList.remove('sel'):i.classList.add('sel'));
-  updCnt(gk);
-}
-function updCnt(gk){
-  const items=document.querySelectorAll('#sg-'+gk+' .si');
-  const total=items.length;
-  const sel=[...items].filter(i=>i.classList.contains('sel')).length;
-  document.getElementById('cnt-'+gk).textContent=sel+'/'+total;
-}
-function filterSch(){
-  const q=document.getElementById('sch-q').value.toLowerCase().trim();
-  Object.keys(GRPS).forEach(gk=>{
-    const items=[...document.querySelectorAll('#sg-'+gk+' .si')];
-    let vis=0;
-    items.forEach(i=>{const m=!q||i.dataset.n.includes(q)||String(i.dataset.id).includes(q);i.classList.toggle('hidden',!m);if(m)vis++;});
-    const grp=document.getElementById('grp-'+gk);
-    grp.style.display=vis===0?'none':'';
-    if(q&&vis>0)grp.classList.add('open');else if(!q)grp.classList.remove('open');
-  });
-}
 function buildAO(){
   const ag=document.getElementById('ao-g');
   ADDONS.forEach(a=>{const el=document.createElement('div');el.className='ao';el.dataset.id=a.id;el.innerHTML=`<div class="cb"></div><div><div class="ao-name">${a.name}</div><div class="ao-sub">${a.sub}</div><span class="ao-pill ${a.pillCls}">${a.pill}</span></div>`;el.onclick=()=>el.classList.toggle('sel');ag.appendChild(el);});
@@ -813,12 +756,12 @@ function upS(id,outId,fmt){const v=parseInt(document.getElementById(id).value);d
 function upEmps(){
   const v=parseInt(document.getElementById('emps').value)||0;
   let txt;
-  if(v<=300){
-    txt='Tarifa operativa: <strong>$23 MXN</strong>/colaborador activo/mes (primeros 300)';
+  if(v<=1000){
+    txt='Tarifa operativa: <strong>$35 MXN</strong>/colaborador activo/mes (primeros 1,000) · Precios actualizados a 2027';
   } else {
-    const t1=Math.min(v,300), t2=Math.min(Math.max(v-300,0),300), t3=Math.max(v-600,0);
-    const eff=((t1*23+t2*22+t3*21)/v).toFixed(2);
-    txt='Tarifa escalonada: <strong>$23</strong> primeros 300 · <strong>$22</strong> de 301 a 600 · <strong>$21</strong> a partir de 601 · tarifa efectiva <strong>$'+eff+' MXN</strong>/colab/mes';
+    const t1=Math.min(v,1000), t2=Math.min(Math.max(v-1000,0),2000), t3=Math.max(v-3000,0);
+    const eff=((t1*35+t2*32.5+t3*30)/v).toFixed(2);
+    txt='Tarifa escalonada: <strong>$35</strong> primeros 1,000 · <strong>$32.50</strong> de 1,001 a 3,000 · <strong>$30</strong> a partir de 3,001 · tarifa efectiva <strong>$'+eff+' MXN</strong>/colab/mes · Precios actualizados a 2027';
   }
   document.getElementById('tier-n').innerHTML=txt;
 }
@@ -893,9 +836,18 @@ function validateStep(n){
   }
 
   if(n===3){
+    if(document.querySelectorAll('#per-chips .chip.sel').length===0){
+      showErr('s3','Selecciona al menos una periodicidad de pago.');
+      return false;
+    }
     const sel=document.querySelectorAll('.si.sel');
     if(sel.length===0){
-      showErr('s3','Selecciona al menos un esquema de nómina antes de continuar.');
+      showErr('s3','Selecciona al menos una operación antes de continuar.');
+      return false;
+    }
+    const otroSel=[...sel].some(s=>s.dataset.id==='otro');
+    if(otroSel&&!document.getElementById('otro-name-pago').value.trim()){
+      showErr('s3','Especifica el nombre de la operación en el campo "Otro".');
       return false;
     }
     return true;
@@ -941,7 +893,7 @@ function calcQ(){
   const isRepseIndustry=document.getElementById('industry').value==='Outsourcing / REPSE';
   const repseClients=isRepseIndustry?parseInt(document.getElementById('repse-clients').value)||1:0;
   const selSch=[...document.querySelectorAll('.si.sel')];
-  const activeGrps=[...new Set(selSch.map(s=>s.dataset.g))];
+  const hasRepseScheme=selSch.some(s=>s.dataset.id==='repse');
   const selAO=[...document.querySelectorAll('#ao-g .ao.sel')].map(e=>e.dataset.id);
   const selInt=[...document.querySelectorAll('#int-g .ao.sel')].filter(e=>e.dataset.id!=='none');
   const vpnActive=document.getElementById('vpnChk')&&document.getElementById('vpnChk').classList.contains('checked');
@@ -955,31 +907,34 @@ function calcQ(){
   document.getElementById('ct-display-meta').textContent=ctRole+(ctEmail!=='—'?' · '+ctEmail:'')+(ctPhone!=='—'?' · '+ctPhone:'');
 
   // Setup
-  const hasMaq=activeGrps.includes('maq');
-  const tier=detectTier(emp, isRepseIndustry, repseClients, hasMaq);
+  // El tipo de pago REPSE suma semanas y complejidad, pero no cambia el tier (comportamiento v15.x).
+  const tier=detectTier(emp, isRepseIndustry, repseClients, false);
   const setupItems=[];
   const base=baseSetup(emp,tier);
   const ce=cosExt(cos,tier);if(ce>0)setupItems.push({label:'Razones sociales adicionales',sub:(cos-1)+' empresa'+(cos-1>1?'s':'')+' · configuración de estructura',val:ce});
   const rpuActive=document.getElementById('rpuChk')&&document.getElementById('rpuChk').classList.contains('checked');
   if(idseChecked&&reg>0&&!rpuActive){const re=regExt(reg,tier);if(re>0)setupItems.push({label:'Registros patronales adicionales',sub:(reg-1)+' registro'+(reg-1>1?'s':'')+' · IMSS + IDSE-SUA',val:re});}
   if(idseChecked&&reg>0&&rpuActive&&reg>1){setupItems.push({label:'Registros patronales bajo RPU',sub:reg+' registros · figura RPU activa · sin cargo adicional de configuración',val:0});}
-  // v15.4: SyS, Finiquito, Aguinaldo y PTU están incluidos en la configuración base — no se cobran por esquema.
-  const includedSel=selSch.filter(s=>BASE_INCLUDED_IDS.includes(s.dataset.id));
-  includedSel.forEach(s=>{const sch=SCHEMES.find(x=>String(x.id)===s.dataset.id);if(sch)setupItems.push({label:'Esquema: '+sch.name,sub:'Incluido en la configuración base',val:0});});
-  activeGrps.forEach(gk=>{const unitSch=SCH_COST[gk]||0;const nSch=selSch.filter(s=>s.dataset.g===gk&&!BASE_INCLUDED_IDS.includes(s.dataset.id)).length;const cost=nSch*unitSch;if(cost>0)setupItems.push({label:'Grupo: '+GRPS[gk].name,sub:nSch+' esquema'+(nSch>1?'s':'')+' × '+mxn(unitSch)+' c/u',val:cost});});
+  // v16: Sueldos y salarios, Finiquitos y PTU incluidos en la configuración base; el resto por operación.
+  selSch.forEach(s=>{
+    const pt=PAY_TYPES.find(x=>x.id===s.dataset.id);if(!pt)return;
+    if(pt.inc){setupItems.push({label:'Operación: '+pt.name,sub:'Incluido en la configuración base',val:0});return;}
+    let nm=pt.name;
+    if(pt.otro){const v=document.getElementById('otro-name-pago');nm='Otro: '+((v&&v.value.trim())||'por especificar');}
+    setupItems.push({label:'Operación: '+nm,sub:pt.repse?'Configuración especializada REPSE':'Configuración e implementación',val:pt.cost});
+  });
   ADDONS.forEach(a=>{if(selAO.includes(a.id)&&a.setupCost>0)setupItems.push({label:a.name,sub:'Configuración e implementación',val:a.setupCost});});
-  if(repseClients>0){const rc=repseClientCost(repseClients);if(rc>0)setupItems.push({label:'Configuración multi-cliente Outsourcing/REPSE',sub:repseClients+' cliente'+(repseClients>1?'s':'')+' · estructuras y esquemas por cliente',val:rc});}
+  if(repseClients>0){const rc=repseClientCost(repseClients);if(rc>0)setupItems.push({label:'Configuración multi-cliente Outsourcing/REPSE',sub:repseClients+' cliente'+(repseClients>1?'s':'')+' · estructuras y tipos de pago por cliente',val:rc});}
   const totalSetup=base+setupItems.reduce((s,i)=>s+i.val,0);
 
   // Weeks
   let wks=tier===1?16:tier===2?10:6;
-  wks+=Math.max(0,activeGrps.length-1)*2;
-  if(activeGrps.includes('repse'))wks+=3;if(activeGrps.includes('maq'))wks+=3;
-  if(selSch.length>5)wks+=2;if(selSch.length>10)wks+=2;
+  if(hasRepseScheme)wks+=3;
+  if(selSch.length>3)wks+=2;if(selSch.length>6)wks+=2;
   if(emp>1500)wks+=2;if(emp>4000)wks+=2;
   if(idseChecked&&reg>5)wks+=2;if(idseChecked&&reg>10)wks+=3;
   if(cos>5)wks+=2;if(cos>15)wks+=2;
-  if(selAO.some(id=>id.indexOf('fact')===0))wks+=1;if(selAO.includes('rpt'))wks+=1;
+  if(selAO.some(id=>id.indexOf('fact')===0))wks+=1;if(selAO.includes('rpt'))wks+=1;if(selAO.includes('asist'))wks+=1;
   if(repseClients>0){if(repseClients<=10)wks+=2;else if(repseClients<=30)wks+=5;else if(repseClients<=60)wks+=8;else if(repseClients<=100)wks+=12;else wks+=16;}
   // v15.2: las integraciones suman semanas al plan (antes se calculaban pero no se reflejaban en la duración)
   let intWks=0;
@@ -996,9 +951,8 @@ function calcQ(){
   let score = tier===1 ? 8 : tier===2 ? 4 : 0;
   if(emp>300)score++;if(emp>1000)score++;if(emp>4000)score++;
   if(idseChecked&&reg>3)score++;if(idseChecked&&reg>8)score++;if(idseChecked&&reg>15)score++;
-  if(selSch.length>3)score++;if(selSch.length>8)score++;
-  if(activeGrps.length>2)score++;if(activeGrps.length>4)score++;
-  if(activeGrps.includes('repse'))score+=2;if(activeGrps.includes('maq'))score+=2;
+  if(selSch.length>3)score++;if(selSch.length>6)score++;
+  if(hasRepseScheme)score+=2;
   if(cos>3)score++;if(cos>8)score++;if(cos>20)score++;
   if(repseClients>10)score+=1;if(repseClients>30)score+=2;
   if(repseClients>60)score+=2;if(repseClients>100)score+=2;
@@ -1010,9 +964,9 @@ function calcQ(){
   else{lbl='Enterprise';cls='be';pct=97;fillC='#C800A1';}
 
   // v15.2: tarifa escalonada (marginal). Antes: tarifa plana por tramo generaba inversiones
-  // de precio (301 colab pagaban menos que 300). Ahora: primeros 300 × $23, 301–600 × $22, 601+ × $21.
-  const pt1=Math.min(emp,300), pt2=Math.min(Math.max(emp-300,0),300), pt3=Math.max(emp-600,0);
-  const plat=pt1*23+pt2*22+pt3*21;
+  // Tarifa 2027 (marginal, sin inversiones): 1–1,000 × $35 · 1,001–3,000 × $32.50 · 3,001+ × $30 (mínimo).
+  const pt1=Math.min(emp,1000), pt2=Math.min(Math.max(emp-1000,0),2000), pt3=Math.max(emp-3000,0);
+  const plat=pt1*35+pt2*32.5+pt3*30;
   const effUnit=emp>0?plat/emp:0;
   const idse=idseChecked?reg*150:0;
   const monthly=plat+2000+idse;
@@ -1026,11 +980,13 @@ function calcQ(){
   document.getElementById('m-wk').textContent=wks;
   document.getElementById('m-reg').textContent=idseChecked?reg:'—';
   document.getElementById('m-sch').textContent=selSch.length;
+  const perSel=[...document.querySelectorAll('#per-chips .chip.sel')].map(c=>c.dataset.v);
+  const perEl=document.getElementById('m-per');if(perEl)perEl.textContent=perSel.length?perSel.join(' · '):'—';
   // REPSE clients metric
   const repseMetEl=document.getElementById('m-repse-wrap');
   if(repseMetEl){repseMetEl.style.display=repseClients>0?'':'none';if(repseClients>0)document.getElementById('m-repse').textContent=repseClients;}
 
-  const warns=[];if(activeGrps.includes('repse'))warns.push('Los esquemas REPSE requieren sesión de inmersión adicional y validación especializada de estructura IMSS.');if(activeGrps.includes('maq'))warns.push('Los esquemas Maquila implican configuración específica de estructura salarial y validación ante el IMSS.');
+  const warns=[];if(hasRepseScheme)warns.push('La operación REPSE requiere sesión de inmersión adicional y validación especializada de estructura IMSS.');
   if(repseClients>15)warns.push('Con '+repseClients+' clientes de outsourcing/REPSE se recomienda una sesión de arquitectura multi-cliente previo al inicio de la implementación.');
   const wb=document.getElementById('warn-box');if(warns.length){wb.innerHTML=warns.map(w=>'· '+w).join('<br>');wb.style.display='';}else wb.style.display='none';
 
@@ -1076,8 +1032,8 @@ function calcQ(){
     intCard.style.display='none';
   }
 
-  document.getElementById('q-pl-l').textContent = emp<=300
-    ? emp.toLocaleString('es-MX')+' colab × $23/mes'
+  document.getElementById('q-pl-l').textContent = emp<=1000
+    ? emp.toLocaleString('es-MX')+' colab × $35/mes'
     : emp.toLocaleString('es-MX')+' colab · tarifa escalonada · efectiva $'+effUnit.toFixed(2)+'/colab/mes';
   document.getElementById('q-plat').textContent=mxn(plat);
   document.getElementById('q-total').textContent=mxn(monthly);
@@ -1109,6 +1065,7 @@ function buildQuoteSummary(){
   const ctRole=document.getElementById('ct-role').value||'—';
   const isDecision=document.getElementById('decisionChk').classList.contains('checked');
   const schNames=[...document.querySelectorAll('.si.sel .si-name')].map(e=>e.textContent).join(', ')||'Ninguno';
+  const perTxt=[...document.querySelectorAll('#per-chips .chip.sel')].map(c=>c.dataset.v).join(', ')||'No especificada';
   const ints=[...document.querySelectorAll('#int-g .ao.sel .ao-name')].map(e=>e.textContent).join(', ')||'Ninguna';
   const repseClientsVal=document.getElementById('industry').value==='Outsourcing / REPSE'?(parseInt(document.getElementById('repse-clients').value)||1):0;
   const sep=Array(46).fill('─').join('');
@@ -1120,11 +1077,11 @@ Correo: ${ctEmail} · Tel: ${ctPhone}
 Decisor: ${isDecision?'Sí':'No especificado'}
 ${sep}
 Complejidad: ${badge}
-Colaboradores activos: ${emp}  |  Registros IMSS: ${reg}  |  Esquemas: ${sch}${repseClientsVal>0?' | Clientes REPSE: '+repseClientsVal:''}
+Colaboradores activos: ${emp}  |  Registros IMSS: ${reg}  |  Operaciones: ${sch}${repseClientsVal>0?' | Clientes REPSE: '+repseClientsVal:''}
 ${sep}
 SETUP (implementación): ${setup}\nIntegraciones: ${intTotal}\nInversión total del proyecto: ${totalInv}
 Semanas estimadas: ${wk}
-Esquemas: ${schNames}
+Operaciones: ${schNames}\nPeriodicidad: ${perTxt}
 ${sep}
 RENTA MENSUAL (post Go-Live): ${total}
 (incluye plataforma + Azure + IDSE-SUA si aplica)
@@ -1180,7 +1137,8 @@ function solicitarServicio(){
   const isDecision = document.getElementById('decisionChk').classList.contains('checked') ? 'Sí' : 'No';
   const isRepse  = document.getElementById('industry').value === 'Outsourcing / REPSE';
   const repseN   = isRepse ? (parseInt(document.getElementById('repse-clients').value)||1) : 0;
-  const schNames = [...document.querySelectorAll('.si.sel .si-name')].map(e=>e.textContent).join(', ') || 'No especificados';
+  const schNames = [...document.querySelectorAll('.si.sel .si-name')].map(e=>e.textContent).join(', ') || 'No especificadas';
+  const perNames = [...document.querySelectorAll('#per-chips .chip.sel')].map(c=>c.dataset.v).join(', ') || 'No especificada';
   const ints     = [...document.querySelectorAll('#int-g .ao.sel .ao-name')].map(e=>e.textContent).join(', ') || 'Ninguna';
   const today    = new Date().toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'});
 
@@ -1230,6 +1188,7 @@ function solicitarServicio(){
     <p style="font-size:11px;font-weight:600;color:#C800A1;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px">Resumen de cotización</p>
     <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E8E8E8;border-radius:10px;overflow:hidden">
       ${tableRow('Colaboradores activos', emp)}
+      ${tableRow('Periodicidad de pago', perNames)}
       ${repseN > 0 ? tableRow('Clientes Outsourcing/REPSE', repseN) : ''}
       ${tableRow('Semanas de implementación', wk)}
       ${tableRow('Inversión total de setup', `<span style="color:#C800A1;font-size:15px">${setup}</span>`)}
@@ -1239,7 +1198,7 @@ function solicitarServicio(){
 
   <!-- Schemes -->
   <tr><td style="padding:16px 32px 8px">
-    <p style="font-size:11px;font-weight:600;color:#C800A1;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px">Esquemas de nómina</p>
+    <p style="font-size:11px;font-weight:600;color:#C800A1;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px">Operaciones</p>
     <p style="font-size:13px;color:#3A3A3A;background:#FAFAFA;border:1px solid #E8E8E8;border-radius:8px;padding:12px 14px;margin:0;line-height:1.6">${schNames}</p>
   </td></tr>
 
